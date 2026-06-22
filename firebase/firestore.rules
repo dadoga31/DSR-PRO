@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// ════════════════════════════════════════════════════════════════════════
+//  DSR Pro · Reglas de seguridad de Firestore
+//  Pégalas en:  Firebase Console → Firestore Database → Reglas → Publicar
+//
+//  Cada usuario solo puede leer/escribir SUS propios datos, que viven bajo
+//  users/{uid}/…  (clients, projects, plans, plandocs). Nadie puede acceder a
+//  los datos de otro usuario. Sin sesión iniciada, no hay acceso a nada.
+// ════════════════════════════════════════════════════════════════════════
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Todo el árbol de un usuario: solo su dueño autenticado.
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Cualquier otra ruta queda denegada por defecto.
+  }
+}
